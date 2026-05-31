@@ -1,0 +1,65 @@
+/* Charts Styles */
+
+.charts-section {
+  display: block;
+}
+
+.charts-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-xl);
+}
+
+@media (min-width: 768px) {
+  .charts-container {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.chart-wrapper {
+  background-color: var(--color-white);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
+}
+
+.chart-wrapper h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--spacing-lg);
+  text-align: center;
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 300px;
+}
+
+.chart-canvas {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Chart responsiveness */
+@media (max-width: 640px) {
+  .chart-wrapper {
+    padding: var(--spacing-md);
+  }
+
+  .chart-container {
+    height: 250px;
+  }
+
+  .chart-wrapper h3 {
+    font-size: 1rem;
+    margin-bottom: var(--spacing-md);
+  }
+}
+
+/* Chart Legend Adjustments */
+.chart-canvas {
+  display: block;
+}

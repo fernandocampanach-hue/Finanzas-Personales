@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Aplicación PWA para gestión de presupuesto y flujo de caja personal">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+    <link rel="apple-touch-icon" href="./assets/icon-180.png">
+    <link rel="stylesheet" href="./styles/main.css">
+    <link rel="stylesheet" href="./styles/dashboard.css">
+    <link rel="stylesheet" href="./styles/form.css">
+    <link rel="stylesheet" href="./styles/charts.css">
+    <title>Finanzas Personales</title>
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-title">
+                    <h1>💰 Mis Finanzas</h1>
+                </div>
+                <div class="header-actions">
+                    <button id="exportBtn" class="btn btn-secondary btn-sm" title="Exportar datos">
+                        <span class="icon">📥</span>
+                        <span class="label">Exportar</span>
+                    </button>
+                    <button id="settingsBtn" class="btn btn-secondary btn-sm" title="Configuración">
+                        <span class="icon">⚙️</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section dashboard-section">
+                <div class="dashboard-header">
+                    <h2>Panel de Control</h2>
+                    <div class="filter-controls">
+                        <select id="periodFilter" class="filter-select">
+                            <option value="current-month">Mes Actual</option>
+                            <option value="previous-month">Mes Anterior</option>
+                            <option value="custom">Rango Personalizado</option>
+                        </select>
+                        <div id="dateRangeContainer" class="date-range-container" style="display: none;">
+                            <input type="date" id="startDate" class="date-input" />
+                            <span class="date-separator">-</span>
+                            <input type="date" id="endDate" class="date-input" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="summary-cards">
+                    <div class="card card-income">
+                        <div class="card-label">Ingresos Totales</div>
+                        <div class="card-value" id="totalIncomeValue">$0.00</div>
+                        <div class="card-meta">+</div>
+                    </div>
+                    <div class="card card-expense">
+                        <div class="card-label">Gastos Totales</div>
+                        <div class="card-value" id="totalExpenseValue">$0.00</div>
+                        <div class="card-meta">-</div>
+                    </div>
+                    <div class="card card-investment">
+                        <div class="card-label">Inversiones</div>
+                        <div class="card-value" id="totalInvestmentValue">$0.00</div>
+                        <div class="card-meta">💎</div>
+                    </div>
+                    <div class="card card-balance">
+                        <div class="card-label">Efectivo Disponible</div>
+                        <div class="card-value" id="availableCashValue">$0.00</div>
+                        <div class="card-meta">✓</div>
+                    </div>
+                </div>
+
+                <!-- KPIs Section -->
+                <div class="kpis-section">
+                    <div class="kpi-box">
+                        <div class="kpi-label">Tasa de Ahorro/Inversión</div>
+                        <div class="kpi-value" id="savingsRateValue">0%</div>
+                        <div class="kpi-bar">
+                            <div class="kpi-bar-fill" id="savingsRateBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section id="charts" class="section charts-section">
+                <div class="charts-container">
+                    <div class="chart-wrapper">
+                        <h3>Distribución de Gastos</h3>
+                        <div class="chart-container">
+                            <canvas id="expenseChart" class="chart-canvas"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <h3>Evolución del Efectivo Disponible</h3>
+                        <div class="chart-container">
+                            <canvas id="cashFlowChart" class="chart-canvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Form Section -->
+            <section id="formSection" class="section form-section">
+                <div class="form-header">
+                    <h2>Registrar Movimiento</h2>
+                </div>
+                <form id="transactionForm" class="transaction-form">
+                    <!-- Type Selection -->
+                    <div class="form-group type-selector">
+                        <label>Tipo de Movimiento</label>
+                        <div class="button-group">
+                            <button type="button" class="btn-type active" data-type="income">➕ Ingreso</button>
+                            <button type="button" class="btn-type" data-type="expense">➖ Gasto</button>
+                            <button type="button" class="btn-type" data-type="investment">💎 Inversión</button>
+                        </div>
+                    </div>
+
+                    <!-- Hidden Type Field -->
+                    <input type="hidden" id="transactionType" value="income" />
+
+                    <!-- Date Field -->
+                    <div class="form-group">
+                        <label for="transactionDate">Fecha</label>
+                        <input type="date" id="transactionDate" class="form-input" required />
+                    </div>
+
+                    <!-- Category Field -->
+                    <div class="form-group">
+                        <label for="transactionCategory">Categoría</label>
+                        <select id="transactionCategory" class="form-input" required>
+                            <!-- Options populated by JS -->
+                        </select>
+                    </div>
+
+                    <!-- Amount Field -->
+                    <div class="form-group">
+                        <label for="transactionAmount">Monto</label>
+                        <div class="amount-input-wrapper">
+                            <span class="currency-symbol">$</span>
+                            <input type="number" id="transactionAmount" class="form-input amount-input" placeholder="0.00" step="0.01" min="0" required />
+                        </div>
+                    </div>
+
+                    <!-- Description Field -->
+                    <div class="form-group">
+                        <label for="transactionDescription">Descripción (Opcional)</label>
+                        <input type="text" id="transactionDescription" class="form-input" placeholder="Añade detalles" maxlength="100" />
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span class="icon">✓</span>
+                        <span>Guardar Movimiento</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Transactions List -->
+            <section id="transactionsSection" class="section transactions-section">
+                <div class="transactions-header">
+                    <h2>Últimos Movimientos</h2>
+                    <button id="clearAllBtn" class="btn btn-danger btn-sm">Limpiar Todo</button>
+                </div>
+                <div id="transactionsList" class="transactions-list">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation (Mobile) -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-section="dashboard">
+                <span class="icon">📊</span>
+                <span class="label">Panel</span>
+            </button>
+            <button class="nav-item" data-section="formSection">
+                <span class="icon">➕</span>
+                <span class="label">Añadir</span>
+            </button>
+            <button class="nav-item" data-section="transactionsSection">
+                <span class="icon">📋</span>
+                <span class="label">Historial</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Modal for Custom Categories -->
+    <div id="customCategoryModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Categoría Personalizada</h3>
+                <button class="modal-close" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="customCategoryInput" class="form-input" placeholder="Nombre de la categoría" maxlength="30" />
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modalCancelBtn">Cancelar</button>
+                <button class="btn btn-primary" id="modalSaveBtn">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" style="display: none;"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="./js/db.js"></script>
+    <script src="./js/utils.js"></script>
+    <script src="./js/charts.js"></script>
+    <script src="./js/ui.js"></script>
+    <script src="./js/app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration failed:', err));
+        }
+    </script>
+</body>
+</html>
